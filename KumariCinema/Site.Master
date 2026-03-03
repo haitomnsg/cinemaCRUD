@@ -1,0 +1,118 @@
+﻿<%@ Master Language="C#" AutoEventWireup="true" CodeBehind="Site.master.cs" Inherits="KumariCinema.SiteMaster" %>
+
+<!DOCTYPE html>
+
+<html lang="en">
+<head runat="server">
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title><%: Page.Title %> - Kumari Cinemas</title>
+
+    <asp:PlaceHolder runat="server">
+        <%: Scripts.Render("~/bundles/modernizr") %>
+    </asp:PlaceHolder>
+
+    <webopt:bundlereference runat="server" path="~/Content/css" />
+    <link href="~/favicon.ico" rel="shortcut icon" type="image/x-icon" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet" />
+
+</head>
+<body>
+    <form runat="server">
+        <asp:ScriptManager runat="server">
+            <Scripts>
+                <asp:ScriptReference Name="MsAjaxBundle" />
+                <asp:ScriptReference Name="jquery" />
+                <asp:ScriptReference Name="WebForms.js" Assembly="System.Web" Path="~/Scripts/WebForms/WebForms.js" />
+                <asp:ScriptReference Name="WebUIValidation.js" Assembly="System.Web" Path="~/Scripts/WebForms/WebUIValidation.js" />
+                <asp:ScriptReference Name="MenuStandards.js" Assembly="System.Web" Path="~/Scripts/WebForms/MenuStandards.js" />
+                <asp:ScriptReference Name="GridView.js" Assembly="System.Web" Path="~/Scripts/WebForms/GridView.js" />
+                <asp:ScriptReference Name="DetailsView.js" Assembly="System.Web" Path="~/Scripts/WebForms/DetailsView.js" />
+                <asp:ScriptReference Name="TreeView.js" Assembly="System.Web" Path="~/Scripts/WebForms/TreeView.js" />
+                <asp:ScriptReference Name="WebParts.js" Assembly="System.Web" Path="~/Scripts/WebForms/WebParts.js" />
+                <asp:ScriptReference Name="Focus.js" Assembly="System.Web" Path="~/Scripts/WebForms/Focus.js" />
+                <asp:ScriptReference Name="WebFormsBundle" />
+            </Scripts>
+        </asp:ScriptManager>
+
+        <!-- Sidebar -->
+        <div class="sidebar" id="sidebar">
+            <div class="sidebar-brand">
+                <i class="bi bi-film"></i>
+                <span>Kumari Cinemas</span>
+            </div>
+            <nav class="sidebar-nav">
+                <div class="nav-section-title">Dashboard</div>
+                <a class="nav-item" runat="server" href="~/">
+                    <i class="bi bi-house-door"></i><span>Home</span>
+                </a>
+
+                <div class="nav-section-title">Basic Forms</div>
+                <a class="nav-item" runat="server" href="~/UserDetails">
+                    <i class="bi bi-people"></i><span>Users</span>
+                </a>
+                <a class="nav-item" runat="server" href="~/MovieDetails">
+                    <i class="bi bi-camera-reels"></i><span>Movies</span>
+                </a>
+                <a class="nav-item" runat="server" href="~/TheaterCityHallDetails">
+                    <i class="bi bi-building"></i><span>Theater Halls</span>
+                </a>
+                <a class="nav-item" runat="server" href="~/ShowtimeDetails">
+                    <i class="bi bi-clock"></i><span>Showtimes</span>
+                </a>
+                <a class="nav-item" runat="server" href="~/TicketDetails">
+                    <i class="bi bi-ticket-perforated"></i><span>Tickets</span>
+                </a>
+
+                <div class="nav-section-title">Complex Reports</div>
+                <a class="nav-item" runat="server" href="~/UserTicket">
+                    <i class="bi bi-person-badge"></i><span>User Tickets</span>
+                </a>
+                <a class="nav-item" runat="server" href="~/TheaterCityHallMovie">
+                    <i class="bi bi-collection-play"></i><span>Hall Movies</span>
+                </a>
+                <a class="nav-item" runat="server" href="~/OccupancyPerformer">
+                    <i class="bi bi-graph-up"></i><span>Occupancy Report</span>
+                </a>
+            </nav>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content" id="mainContent">
+            <!-- Top Header -->
+            <div class="top-header">
+                <button type="button" class="btn-toggle-sidebar" onclick="toggleSidebar()">
+                    <i class="bi bi-list"></i>
+                </button>
+                <div class="header-title">
+                    <h5><%: Page.Title %></h5>
+                </div>
+                <div class="header-right">
+                    <span class="badge-pill"><i class="bi bi-geo-alt"></i> Nepal</span>
+                </div>
+            </div>
+
+            <!-- Page Content -->
+            <div class="page-content">
+                <asp:ContentPlaceHolder ID="MainContent" runat="server">
+                </asp:ContentPlaceHolder>
+            </div>
+
+            <!-- Footer -->
+            <footer class="app-footer">
+                <p>&copy; <%: DateTime.Now.Year %> Kumari Cinemas &mdash; Movie Ticketing System</p>
+            </footer>
+        </div>
+    </form>
+    <asp:PlaceHolder runat="server">
+        <%: Scripts.Render("~/Scripts/bootstrap.bundle.min.js") %>
+    </asp:PlaceHolder>
+    <script type="text/javascript">
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('collapsed');
+            document.getElementById('mainContent').classList.toggle('expanded');
+        }
+    </script>
+</body>
+</html>
