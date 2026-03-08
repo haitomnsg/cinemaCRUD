@@ -3,8 +3,8 @@
   "WorkspaceRootPath": "D:\\KumariCinema\\",
   "Documents": [
     {
-      "AbsoluteMoniker": "D:0:0:{543A012B-3C53-4964-A901-5BB11D1808D9}|KumariCinema\\KumariCinema.csproj|d:\\kumaricinema\\kumaricinema\\moviedetails.aspx||{57312C73-6202-49E9-B1E1-40EA1A6DC1F6}",
-      "RelativeMoniker": "D:0:0:{543A012B-3C53-4964-A901-5BB11D1808D9}|KumariCinema\\KumariCinema.csproj|solutionrelative:kumaricinema\\moviedetails.aspx||{57312C73-6202-49E9-B1E1-40EA1A6DC1F6}"
+      "AbsoluteMoniker": "D:0:0:{543A012B-3C53-4964-A901-5BB11D1808D9}|KumariCinema\\KumariCinema.csproj|d:\\kumaricinema\\kumaricinema\\default.aspx||{57312C73-6202-49E9-B1E1-40EA1A6DC1F6}",
+      "RelativeMoniker": "D:0:0:{543A012B-3C53-4964-A901-5BB11D1808D9}|KumariCinema\\KumariCinema.csproj|solutionrelative:kumaricinema\\default.aspx||{57312C73-6202-49E9-B1E1-40EA1A6DC1F6}"
     },
     {
       "AbsoluteMoniker": "D:0:0:{543A012B-3C53-4964-A901-5BB11D1808D9}|KumariCinema\\KumariCinema.csproj|D:\\KumariCinema\\kumaricinema\\web.config||{FA3CD31E-987B-443A-9B81-186104E8DAC1}",
@@ -23,14 +23,14 @@
             {
               "$type": "Document",
               "DocumentIndex": 0,
-              "Title": "MovieDetails.aspx",
-              "DocumentMoniker": "D:\\KumariCinema\\KumariCinema\\MovieDetails.aspx",
-              "RelativeDocumentMoniker": "KumariCinema\\MovieDetails.aspx",
-              "ToolTip": "D:\\KumariCinema\\KumariCinema\\MovieDetails.aspx",
-              "RelativeToolTip": "KumariCinema\\MovieDetails.aspx",
+              "Title": "Default.aspx",
+              "DocumentMoniker": "D:\\KumariCinema\\KumariCinema\\Default.aspx",
+              "RelativeDocumentMoniker": "KumariCinema\\Default.aspx",
+              "ToolTip": "D:\\KumariCinema\\KumariCinema\\Default.aspx",
+              "RelativeToolTip": "KumariCinema\\Default.aspx",
               "LogicalView": "7651a703-06e5-11d1-8ebd-00a0c90f26ea",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000195|",
-              "WhenOpened": "2026-03-07T08:26:14.255Z",
+              "WhenOpened": "2026-03-07T09:31:34.057Z",
               "EditorCaption": ""
             },
             {
