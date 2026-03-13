@@ -108,6 +108,7 @@
     <Content Include="MovieDetails.aspx" />
     <Content Include="TheaterCityHallDetails.aspx" />
     <Content Include="ShowtimeDetails.aspx" />
+    <Content Include="ShowDetails.aspx" />
     <Content Include="TicketDetails.aspx" />
     <Content Include="UserTicket.aspx" />
     <Content Include="TheaterCityHallMovie.aspx" />
@@ -225,6 +226,13 @@
     </Compile>
     <Compile Include="ShowtimeDetails.aspx.designer.cs">
       <DependentUpon>ShowtimeDetails.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="ShowDetails.aspx.cs">
+      <DependentUpon>ShowDetails.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="ShowDetails.aspx.designer.cs">
+      <DependentUpon>ShowDetails.aspx</DependentUpon>
     </Compile>
     <Compile Include="TicketDetails.aspx.cs">
       <DependentUpon>TicketDetails.aspx</DependentUpon>

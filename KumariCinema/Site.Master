@@ -62,6 +62,9 @@
                 <a class="nav-item" runat="server" href="~/ShowtimeDetails">
                     <i class="bi bi-clock"></i><span>Showtimes</span>
                 </a>
+                <a class="nav-item" runat="server" href="~/ShowDetails">
+                    <i class="bi bi-calendar-event"></i><span>Shows</span>
+                </a>
                 <a class="nav-item" runat="server" href="~/TicketDetails">
                     <i class="bi bi-ticket-perforated"></i><span>Tickets</span>
                 </a>

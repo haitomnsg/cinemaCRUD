@@ -12,6 +12,7 @@
 - [Part 2: Business Rules](#part-2-business-rules)
 - [Part 2.1: Assumptions](#part-21-assumptions)
 - [Part 3: Case Study](#part-3-case-study)
+- [Part 4: Feature Listing — All 9 Pages](#part-4-feature-listing--all-9-pages)
 
 ---
 
@@ -876,6 +877,361 @@ The case study provided a flat table mixing user info, movie info, theater info,
 3. **Visual Studio** — IDE for developing the ASP.NET WebForms application with C#
 4. **Bootstrap 5** — Frontend CSS framework for responsive UI design with cards, grids, badges, and progress bars
 5. **Oracle.ManagedDataAccess (ODP.NET)** — .NET driver for connecting C# application to Oracle Database; managed driver (no Oracle Client installation needed)
+
+---
+
+# Part 4: Feature Listing — All 9 Pages
+
+> A complete page-by-page breakdown of every feature, UI element, and functionality in the KumariCinemas system.
+
+## Quick Reference
+
+| # | Page | File | Type | CRUD | Pagination | Key Feature |
+|---|------|------|------|------|------------|-------------|
+| 1 | Dashboard | Default.aspx | Dashboard | — | — | Live stats, quick links, recent tickets |
+| 2 | User Management | UserDetails.aspx | Basic CRUD | Full | Yes (10/page) | Inline editing, email uniqueness |
+| 3 | Movie Management | MovieDetails.aspx | Basic CRUD | Full | Yes (10/page) | Nullable duration handling |
+| 4 | Showtime Management | ShowtimeDetails.aspx | Basic CRUD | Full | No | Simplest page, single field |
+| 5 | Theater Hall Management | TheaterCityHallDetails.aspx | Basic CRUD | Full | Yes (10/page) | Foreign key dropdowns for Theater & City |
+| 6 | Ticket Management | TicketDetails.aspx | Basic CRUD | Full | Yes (10/page) | Complex show dropdown, auto payment date |
+| 7 | User Ticket Report | UserTicket.aspx | Complex Report | Read-only | Yes (10/page) | 6-month filter using ADD_MONTHS |
+| 8 | Hall Movie Schedule | TheaterCityHallMovie.aspx | Complex Report | Read-only | Yes (10/page) | Per-hall movie schedule view |
+| 9 | Occupancy Report | OccupancyPerformer.aspx | Complex Report | Read-only | No | Top 3 halls by occupancy %, progress bars |
+
+---
+
+## Page 1: Dashboard (Default.aspx)
+
+**Type:** Dashboard / Home Page
+
+**Purpose:** Provides a high-level overview of the entire cinema management system with key statistics and quick navigation to all modules.
+
+### UI Elements
+- **Page title bar** with breadcrumb navigation
+- **5 Primary stat cards:** Total Users, Total Movies, Total Tickets Sold, Theater Halls, Total Revenue
+- **3 Secondary stat cards:** Revenue (Rs.), Confirmed (Bought) Tickets, Pending (Booked) Tickets
+- **6 Quick action cards** linking to: User Management, Movie Management, Hall Management, Showtime Management, Ticket Management, Occupancy Report
+- **Recent Tickets GridView** displaying the last 10 tickets with user, movie, hall, status, and date info
+
+### Features
+| Feature | Description |
+|---------|-------------|
+| Live Statistics | Counts of users, movies, tickets, halls, and revenue calculated in real-time on every page load |
+| Revenue Calculation | Sums ticket prices from Shows table for all tickets with status 'Bought' using JOIN |
+| Recent Tickets | Last 10 tickets displayed using `ROWNUM <= 10` with multi-table JOIN (Users, Tickets, Shows, Movies, TheaterCityHalls) |
+| Quick Navigation | Clickable cards to jump to any management page |
+| Error Handling | Defaults all stats to "0" if database is unavailable |
+
+### SQL Queries Used
+- `SELECT COUNT(*) FROM Users` — Total users
+- `SELECT COUNT(*) FROM Movies` — Total movies
+- `SELECT COUNT(*) FROM Tickets WHERE BookingStatus = 'Bought'` — Confirmed tickets
+- `SELECT COUNT(*) FROM Tickets WHERE BookingStatus = 'Booked'` — Pending tickets
+- `SELECT COUNT(*) FROM TheaterCityHalls` — Total halls
+- `SELECT NVL(SUM(s.TicketPrice), 0) FROM Tickets t JOIN Shows s ON t.ShowId = s.ShowId WHERE t.BookingStatus = 'Bought'` — Revenue
+- Multi-table JOIN with `ROWNUM <= 10` for recent tickets
+
+---
+
+## Page 2: User Management (UserDetails.aspx)
+
+**Type:** Basic CRUD
+
+**Purpose:** Full Create, Read, Update, Delete operations for the Users table.
+
+### UI Elements
+- **"+ Add User" button** to toggle the add form
+- **Alert message panel** for success/error feedback
+- **Add form panel** (collapsible) with fields: Username, Email, Phone, Password, Address
+- **Save & Cancel buttons** inside the form
+- **Users GridView** with 6 columns: UserId, Username, Email, Phone, Address, CreatedAt
+- **Edit & Delete command buttons** on each row
+- **Inline editing** with TextBoxes replacing Labels on edit
+
+### Features
+| Feature | Description |
+|---------|-------------|
+| Create User | Add form with required field validation for Username, Email, Password |
+| Read Users | All users displayed in a paginated GridView ordered by UserId |
+| Update User | Inline editing — click Edit, modify TextBoxes in the row, click Update |
+| Delete User | Remove a user by UserId |
+| Pagination | 10 rows per page |
+| Validation | RequiredFieldValidator on Username, Email, Password (insert only) |
+| Auto-generated ID | Uses Oracle sequence `seq_user_id.NEXTVAL` |
+| Auto Timestamp | `CreatedAt` set to `SYSDATE` on insert |
+| Password Handling | Password field required only on insert, not shown or editable during update |
+| Parameterized Queries | All inputs passed via `:Username`, `:Email`, etc. to prevent SQL injection |
+
+---
+
+## Page 3: Movie Management (MovieDetails.aspx)
+
+**Type:** Basic CRUD
+
+**Purpose:** Manage the movie catalogue — add, view, edit, and delete movies.
+
+### UI Elements
+- **"+ Add Movie" button** to toggle the add form
+- **Alert message panel**
+- **Add form panel** with fields: Title, Duration (optional), Language, Genre, Release Date
+- **Save & Cancel buttons**
+- **Movies GridView** with 6 columns: MovieId, Title, Duration, Language, Genre, ReleaseDate
+- **Edit & Delete command buttons** per row
+- **Inline editing** with TextBoxes
+
+### Features
+| Feature | Description |
+|---------|-------------|
+| Create Movie | Add movies with title, duration, language, genre, release date |
+| Read Movies | All movies in paginated GridView ordered by MovieId |
+| Update Movie | Inline editing of all fields |
+| Delete Movie | Remove a movie by MovieId |
+| Pagination | 10 rows per page |
+| Nullable Duration | Duration is optional — empty value stored as `DBNull.Value`, displayed as "N/A" in the grid |
+| Date Handling | Release date converted using `TO_DATE(:ReleaseDate, 'YYYY-MM-DD')` for Oracle compatibility |
+| Auto-generated ID | Uses sequence `seq_movie_id.NEXTVAL` |
+| Validation | Required field validators on Title, Language, Genre, ReleaseDate |
+
+---
+
+## Page 4: Showtime Management (ShowtimeDetails.aspx)
+
+**Type:** Basic CRUD
+
+**Purpose:** Manage predefined movie showtime slots (e.g., Morning, Day, Evening, Night, Matinee).
+
+### UI Elements
+- **"+ Add Showtime" button**
+- **Alert message panel**
+- **Add form panel** with single field: Showtime Name
+- **Save & Cancel buttons**
+- **Showtimes GridView** with 2 columns: ShowtimeId, ShowtimeName
+- **Edit & Delete command buttons**
+- **Inline editing** with TextBox
+
+### Features
+| Feature | Description |
+|---------|-------------|
+| Create Showtime | Add a new showtime name |
+| Read Showtimes | All showtimes displayed ordered by ShowtimeId |
+| Update Showtime | Inline editing of showtime name |
+| Delete Showtime | Remove a showtime by ShowtimeId |
+| No Pagination | Small dataset — all rows shown at once |
+| Unique Names | `UNIQUE` constraint on `ShowtimeName` enforced at database level |
+| Auto-generated ID | Uses sequence `seq_showtime_id.NEXTVAL` |
+| Simplest Page | Single-field CRUD — the simplest form in the entire system |
+
+---
+
+## Page 5: Theater Hall Management (TheaterCityHallDetails.aspx)
+
+**Type:** Basic CRUD
+
+**Purpose:** Manage cinema halls by associating a hall name and capacity with a specific theater and city.
+
+### UI Elements
+- **"+ Add Hall" button**
+- **Alert message panel**
+- **Add form panel** with fields: Theater (DropDownList), City (DropDownList), Hall Name, Hall Capacity
+- **Save & Cancel buttons**
+- **Halls GridView** with 5 columns: TheaterCityHallId, TheaterName, CityName, HallName, HallCapacity
+- **Edit & Delete command buttons**
+- **Inline editing** with DropDownLists for Theater/City and TextBoxes for Hall Name/Capacity
+
+### Features
+| Feature | Description |
+|---------|-------------|
+| Create Hall | Select Theater + City from dropdowns, enter hall name and capacity |
+| Read Halls | Display all halls with Theater and City names (via multi-table JOIN) |
+| Update Hall | Inline editing — dropdowns for Theater & City are dynamically populated and pre-selected with current values |
+| Delete Hall | Remove a hall by TheaterCityHallId |
+| Pagination | 10 rows per page |
+| Foreign Key Dropdowns | Theater and City lists loaded from database on form open and on entering edit mode |
+| Multi-table JOIN | Display query joins TheaterCityHalls → Theaters → Cities to show names instead of IDs |
+| Dynamic Dropdown Population | On `RowEditing`, dropdowns are filled and pre-set to the current record's theater and city |
+| Capacity Validation | `CHECK (HallCapacity > 0)` enforced at database level |
+
+---
+
+## Page 6: Ticket Management (TicketDetails.aspx)
+
+**Type:** Basic CRUD
+
+**Purpose:** Core ticket booking management — create, view, edit, and delete tickets linking users to shows with seat assignments and status tracking.
+
+### UI Elements
+- **"+ Add Ticket" button**
+- **Alert message panel**
+- **Add form panel** with fields:
+  - User (DropDownList — shows Username)
+  - Show (DropDownList — shows "Movie - Hall - Showtime (Date) Rs.Price")
+  - Seat Number (TextBox, optional)
+  - Booking Status (DropDownList — Booked/Bought/Cancelled)
+  - Booking Date (DatePicker, auto-filled with today)
+  - Payment Date (DatePicker, optional)
+- **Save & Cancel buttons**
+- **Tickets GridView** with 9 columns: TicketId, Username, ShowInfo, SeatNumber, BookingStatus, BookingDate, PaymentDate
+- **Status badges** — color-coded (green for Bought, yellow for Booked, red for Cancelled)
+- **Edit & Delete command buttons**
+- **Inline editing** with DropDownLists and TextBoxes
+
+### Features
+| Feature | Description |
+|---------|-------------|
+| Create Ticket | Select user, show, seat, status, dates — insert into Tickets table |
+| Read Tickets | Display all tickets with multi-table JOIN (Users, Shows, Movies, TheaterCityHalls, Showtimes) |
+| Update Ticket | Inline editing with re-populated dropdowns for User, Show, and Status |
+| Delete Ticket | Remove a ticket by TicketId |
+| Pagination | 10 rows per page |
+| Complex Show Dropdown | Concatenates Movie Title + Hall Name + Showtime + Date + Price into one readable string |
+| Auto Booking Date | Defaults to current date on insert if not specified |
+| Auto Payment Date | When status is changed to 'Bought' during edit, PaymentDate automatically set to `DateTime.Now` |
+| Nullable Payment Date | Stored as `DBNull.Value` for Booked and Cancelled tickets |
+| Status Badges | Color-coded display: Booked = yellow, Bought = green, Cancelled = red |
+| Status Constraint | Dropdown limited to 'Booked', 'Bought', 'Cancelled' — enforced at both UI and database level |
+| Parameterized Queries | All user inputs use OracleParameter for SQL injection prevention |
+| Foreign Key Validation | User and Show must be selected from existing records |
+
+---
+
+## Page 7: User Ticket Report (UserTicket.aspx)
+
+**Type:** Complex Report
+
+**Purpose:** View all tickets for a selected user within the last 6 months — a per-user ticket history report.
+
+### UI Elements
+- **Filter panel** with:
+  - User dropdown (shows "Username (Email)" format)
+  - "Show Tickets" button
+- **User info panel** (shown after selection) with 4 stat cards: Username, Email, Address, Ticket Count
+- **Results GridView** with 10 columns: TicketId, Movie Title, Hall Name, Showtime, Show Date, Seat Number, Booking Status, Ticket Price, Booking Date, Payment Date
+- **Status badges** — color-coded
+- **Pagination** (10 rows per page)
+
+### Features
+| Feature | Description |
+|---------|-------------|
+| User Selection | Dropdown populated with all users in "Username (Email)" format |
+| 6-Month Filter | Only shows tickets where `BookingDate >= ADD_MONTHS(SYSDATE, -6)` |
+| User Info Cards | Displays selected user's name, email, address (with "N/A" fallback for null) |
+| Ticket Count | Shows total number of tickets found for this user in the last 6 months |
+| Multi-table JOIN | Joins Tickets → Shows → Movies → TheaterCityHalls → Showtimes |
+| Read-only | No CRUD operations — purely a report/analytics page |
+| Pagination with Filter | Filter re-applies when navigating between pages |
+| Status Badges | Color-coded booking status display |
+| Sorted Results | Ordered by BookingDate descending (newest first) |
+
+### Oracle Features Used
+- `ADD_MONTHS(SYSDATE, -6)` — Subtracts 6 months from current date
+- `||` — String concatenation for dropdown display text
+
+---
+
+## Page 8: Hall Movie Schedule (TheaterCityHallMovie.aspx)
+
+**Type:** Complex Report
+
+**Purpose:** View the complete movie schedule for a selected theater hall — what movies are showing, when, and at what price.
+
+### UI Elements
+- **Filter panel** with:
+  - Hall dropdown (shows "HallName (TheaterName - CityName)" format)
+  - "Show Movies" button
+- **Hall info panel** (shown after selection) with 4 stat cards: Hall Name, Theater Name, City, Seat Capacity
+- **Results GridView** with 9 columns: ShowId, Movie Title, Duration, Language, Genre, Showtime, Show Date, Ticket Price, Holiday Pricing
+- **Holiday Pricing badge** — Yes/No indicator
+- **Pagination** (10 rows per page)
+
+### Features
+| Feature | Description |
+|---------|-------------|
+| Hall Selection | Dropdown listing all halls as "HallName (TheaterName - CityName)" |
+| Hall Info Cards | Displays selected hall's name, theater, city, and capacity |
+| Movie Schedule | Shows all movies/shows assigned to the selected hall |
+| Duration Display | Formatted as "X min" or "N/A" using Oracle `CASE WHEN` |
+| Holiday Pricing Flag | `IsHolidayPricing` displayed as Yes/No badge |
+| Multi-table JOIN | Joins Shows → Movies → Showtimes with TheaterCityHalls → Theaters → Cities |
+| Read-only | No CRUD operations — purely a report page |
+| Sorted Results | Ordered by ShowDate descending, then by ShowtimeId |
+| Pagination with Filter | Filter re-applies on page change |
+
+### Oracle Features Used
+- `CASE WHEN m.Duration IS NOT NULL THEN m.Duration || ' min' ELSE 'N/A' END` — Null-safe duration formatting
+- `TO_CHAR(s.ShowDate, 'DD-Mon-YYYY')` — Date formatting for display
+
+---
+
+## Page 9: Occupancy Report (OccupancyPerformer.aspx)
+
+**Type:** Complex Report / Analytics
+
+**Purpose:** For a selected movie, ranks the top 3 theater halls by seat occupancy percentage — showing which halls perform best. This is the most complex page in the system.
+
+### UI Elements
+- **Filter panel** with:
+  - Movie dropdown (shows "Title (Language, Genre)" format)
+  - "Show Top 3 Halls" button
+- **Movie info panel** (shown after selection) with 3 stat cards: Movie Title, Language, Genre
+- **SQL Query display panel** — shows the actual executed SQL query for transparency
+- **Results GridView** with 10 columns: Rank (#1, #2, #3), Hall Name, Theater, City, Hall Capacity, Total Shows, Total Seat Capacity, Paid Tickets, Occupancy %
+- **Occupancy progress bar** — visual bar with percentage
+- **Rank display** — "#1", "#2", "#3" labels
+
+### Features
+| Feature | Description |
+|---------|-------------|
+| Movie Selection | Dropdown listing all movies as "Title (Language, Genre)" |
+| Movie Info Cards | Displays selected movie's title, language, genre |
+| Top 3 Ranking | Returns only the top 3 halls ordered by occupancy % descending |
+| Occupancy Calculation | `(PaidTickets / TotalSeatCapacity) × 100`, rounded to 2 decimals |
+| Total Seat Capacity | Calculated as `COUNT(DISTINCT ShowId) × HallCapacity` |
+| Paid Tickets Only | Only tickets with `BookingStatus = 'Bought'` are counted |
+| LEFT JOIN | Ensures halls with zero paid tickets still appear (showing 0% occupancy) |
+| Visual Progress Bars | Occupancy % shown as colored progress bar with percentage text |
+| SQL Transparency | The actual SQL query used is displayed on the page for educational purposes |
+| Read-only | No CRUD operations — purely an analytics page |
+| No Pagination | Top 3 results only — no need for pagination |
+| Complex Aggregation | GROUP BY with COUNT(DISTINCT), ROUND, and arithmetic in SELECT |
+
+### Occupancy Calculation Explained
+```
+TotalShows       = COUNT(DISTINCT sh.ShowId)          → How many shows of this movie at this hall
+TotalSeatCapacity = TotalShows × HallCapacity          → Total possible seats across all shows
+PaidTickets      = COUNT(tk.TicketId)                   → Tickets with BookingStatus = 'Bought'
+OccupancyPct     = ROUND((PaidTickets / TotalSeatCapacity) × 100, 2)
+```
+
+### Oracle Features Used
+- `ROWNUM <= 3` — Limits results to top 3 (Oracle's version of `LIMIT`)
+- `COUNT(DISTINCT sh.ShowId)` — Counts unique shows
+- `ROUND(value, 2)` — Rounds to 2 decimal places
+- `LEFT JOIN` — Includes halls with no matching tickets
+- Subquery with `ORDER BY` before `ROWNUM` filter
+
+---
+
+## Common Features Across All Pages
+
+| Feature | Present In | Description |
+|---------|-----------|-------------|
+| **Parameterized Queries** | All 9 pages | All SQL queries use `OracleParameter` (`:ParamName`) — no string concatenation |
+| **OracleHelper Calls** | All 9 pages | Every page uses `OracleHelper.ExecuteQuery()`, `ExecuteNonQuery()`, or `ExecuteScalar()` |
+| **Master Page Layout** | All 9 pages | All pages inherit from `Site.Master` providing consistent sidebar, header, and footer |
+| **Bootstrap 5 Styling** | All 9 pages | Cards, badges, grids, buttons, and responsive layout using Bootstrap 5.2.3 |
+| **IsPostBack Check** | All 9 pages | `if (!IsPostBack)` in `Page_Load` to prevent re-loading data on form submissions |
+| **Error/Success Messages** | All CRUD pages | Alert panels show feedback after Create/Update/Delete operations |
+| **Inline Editing** | 5 CRUD pages | GridView `RowEditing`, `RowUpdating`, `RowCancelingEdit` events for in-place editing |
+| **Pagination** | 7 pages | GridView `AllowPaging="True"` with `PageSize="10"` and `PageIndexChanging` event |
+| **Status Badges** | Pages 6, 7, 8 | Color-coded badges for Booked (yellow), Bought (green), Cancelled (red) |
+| **Foreign Key Dropdowns** | Pages 5, 6 | DropDownLists populated from related tables for Theater, City, User, Show selection |
+| **Filter & Report Pattern** | Pages 7, 8, 9 | Select an entity from dropdown → click button → view filtered report |
+
+---
+
+## Conclusion
+
+The KumariCinemas Movie Ticketing System successfully demonstrates a fully functional, centralized cinema management solution built using ASP.NET WebForms (C#), Oracle Database, and Bootstrap 5. The application comprises 9 purpose-built web pages — 5 basic CRUD forms for managing users, movies, theater halls, showtimes, and tickets, 3 complex report pages for analyzing user ticket history, hall movie schedules, and top-performing hall occupancy, and 1 real-time admin dashboard — all operating on a normalized 8-table Oracle database with sequences, triggers, indexes, and constraint-based validation. By leveraging parameterized queries throughout the system, the application prevents SQL injection attacks, while the centralized OracleHelper data access layer ensures consistent and leak-free database communication. The project addresses the core challenges faced by cinema chains in Nepal — eliminating manual ticket tracking, enabling centralized multi-branch oversight, enforcing business rules such as unique show scheduling and booking status management at the database level, and providing data-driven occupancy analytics to support operational decision-making. Overall, this system serves as a practical, scalable foundation for modernizing cinema operations across multiple cities and theater locations.
 
 ---
 
